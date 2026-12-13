@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.full_name }} | ResumeFlow{% endblock %}
+{% block heading %}Candidate profile{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('index') }}">← Back to dashboard</a>
+<div class="profile-header panel">
+  <div class="avatar avatar-large">{{ (candidate.full_name or 'N')[:1]|upper }}</div>
+  <div class="profile-main"><span class="eyebrow">CANDIDATE PROFILE #{{ candidate.id }}</span><h2>{{ candidate.full_name }}</h2><p>{{ candidate.email or 'Email not detected' }} {% if candidate.phone %} · {{ candidate.phone }}{% endif %}</p></div>
+  <form method="post" action="{{ url_for('delete_candidate', candidate_id=candidate.id) }}" onsubmit="return confirm('Delete this candidate record?')"><button class="btn btn-outline-danger btn-sm">Delete record</button></form>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-lg-6"><div class="panel detail-panel"><span class="eyebrow">EXTRACTED INFORMATION</span><h3>Technical skills</h3><div class="profile-skills">{% for skill in candidate.skill_list() %}<span>{{ skill }}</span>{% else %}<p class="muted">No matching skills were detected.</p>{% endfor %}</div></div></div>
+  <div class="col-lg-6"><div class="panel detail-panel"><span class="eyebrow">DOCUMENT</span><h3>Resume details</h3><p class="detail-line"><b>Original filename</b><span>{{ candidate.resume_filename or '—' }}</span></p><p class="detail-line"><b>Added on</b><span>{{ candidate.created_at.strftime('%d %b %Y, %I:%M %p') if candidate.created_at else '—' }}</span></p></div></div>
+  <div class="col-lg-6"><div class="panel detail-panel"><span class="eyebrow">EDUCATION</span><h3>Education history</h3><p class="pre-wrap">{{ candidate.education or 'No education section detected.' }}</p></div></div>
+  <div class="col-lg-6"><div class="panel detail-panel"><span class="eyebrow">CAREER HISTORY</span><h3>Work experience</h3><p class="pre-wrap">{{ candidate.experience or 'No experience section detected.' }}</p></div></div>
+</div>
+{% endblock %}

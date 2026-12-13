@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | ResumeFlow{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h2>Candidate overview</h2><p>Upload resumes and organize candidate information in one place.</p></div><span class="date-chip">LIVE DATABASE</span></div>
+<div class="row g-3 stats-row">
+  <div class="col-md-4"><div class="stat-card"><div class="stat-icon violet">♙</div><div class="stat-label">Total candidates</div><div class="stat-value">{{ total }}</div><div class="stat-foot">Profiles in your database</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-icon blue">↥</div><div class="stat-label">Resumes processed</div><div class="stat-value">{{ total }}</div><div class="stat-foot">PDF and DOCX documents</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-icon green">✧</div><div class="stat-label">Skills identified</div><div class="stat-value">{{ skill_count }}</div><div class="stat-foot">Matched skill mentions</div></div></div>
+</div>
+<div class="row g-4 mt-1">
+  <div class="col-lg-4">
+    <div class="panel upload-panel">
+      <div class="panel-heading"><div><span class="eyebrow">ADD TO DATABASE</span><h3>Upload resume</h3></div><span class="upload-symbol">↑</span></div>
+      <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+        <label class="dropzone" for="resumeInput"><div class="upload-cloud">↑</div><strong>Choose a resume</strong><span>Drag a file here or browse</span><small>PDF or DOCX · Maximum 10 MB</small><div class="selected-file" id="fileName">No file selected</div></label>
+        <input class="visually-hidden" type="file" id="resumeInput" name="resume" accept=".pdf,.docx" required>
+        <button class="btn btn-primary w-100 mt-3" type="submit">Parse and save resume <span>→</span></button>
+      </form>
+      <div class="privacy-note">⌑ &nbsp; Resume content is stored in your configured database.</div>
+    </div>
+    <div class="tip-card"><div class="tip-star">✦</div><div><strong>Parsing tip</strong><p>Text-based PDFs work best. Scanned image-only PDFs require OCR and are not supported by this starter version.</p></div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel candidates-panel">
+      <div class="panel-heading candidates-heading"><div><span class="eyebrow">YOUR TALENT POOL</span><h3>Candidate directory</h3></div><span class="count-badge">{{ candidates|length }} records</span></div>
+      <form class="search-form" method="get" action="{{ url_for('index') }}"><span>⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search by name, email, skill or education..."><button type="submit">Search</button>{% if query %}<a href="{{ url_for('index') }}">Clear</a>{% endif %}</form>
+      <div class="table-responsive">
+        <table class="table candidate-table align-middle">
+          <thead><tr><th>CANDIDATE</th><th>SKILLS</th><th>ADDED</th><th></th></tr></thead>
+          <tbody>
+          {% for c in candidates %}
+            <tr><td><div class="candidate-cell"><div class="avatar">{{ (c.full_name or 'N')[:1]|upper }}</div><div><a class="candidate-name" href="{{ url_for('candidate_detail', candidate_id=c.id) }}">{{ c.full_name }}</a><small>{{ c.email or 'Email not detected' }}</small></div></div></td>
+            <td><div class="skill-tags">{% for skill in c.skill_list()[:3] %}<span>{{ skill }}</span>{% endfor %}{% if c.skill_list()|length > 3 %}<span>+{{ c.skill_list()|length - 3 }}</span>{% endif %}{% if not c.skill_list() %}<small class="muted">No skills detected</small>{% endif %}</div></td>
+            <td class="date-cell">{{ c.created_at.strftime('%d %b %Y') if c.created_at else '—' }}</td>
+            <td><a class="view-link" href="{{ url_for('candidate_detail', candidate_id=c.id) }}">View ↗</a></td></tr>
+          {% else %}
+            <tr><td colspan="4"><div class="empty-state"><div>⌕</div><strong>No candidates found</strong><p>Upload a resume to create your first candidate profile.</p></div></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">Showing {{ candidates|length }} candidate record(s)</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const input = document.getElementById('resumeInput');
+const label = document.getElementById('fileName');
+input.addEventListener('change', () => label.textContent = input.files.length ? input.files[0].name : 'No file selected');
+const zone = document.querySelector('.dropzone');
+['dragenter','dragover'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.add('dragging'); }));
+['dragleave','drop'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.remove('dragging'); }));
+zone.addEventListener('drop', ev => { if (ev.dataTransfer.files.length) { input.files = ev.dataTransfer.files; label.textContent = input.files[0].name; } });
+</script>
+{% endblock %}
